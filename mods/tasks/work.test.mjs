@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { autoKind, unread, openSubs } from "./work.js";
+import { autoKind, prOwners, unread, openSubs } from "./work.js";
 
 test("a tab has no kind until its agent's first prompt is read", () => {
   const agent = { address: "t1", created_ms: 5 };
@@ -15,6 +15,17 @@ test("a tab has no kind until its agent's first prompt is read", () => {
   assert.equal(autoKind({ waiting: false }).id, "side");
   assert.equal(autoKind({ reviewing: true, shipping: true, waiting: true }).id, "review");
   assert.equal(autoKind({ shipping: true, waiting: true }).id, "ship");
+  // A ticket next to a PR nobody has read yet: it may be a review.
+  assert.equal(autoKind({ loading: true, shipping: true }).id, "auto");
+});
+
+test("a linked PR's owner decides, unless the first prompt asks to build a ticket", () => {
+  const url = "https://github.com/acme/api/pull/1";
+  const links = [{ pr: { url } }, { pr: null }];
+  const store = { byUrl: { [url]: { mine: false } } };
+  assert.deepEqual(prOwners(links, null, store), ["other"]);
+  assert.deepEqual(prOwners(links, { ticket: null }, { byUrl: {} }), [null]);
+  assert.deepEqual(prOwners(links, { ticket: "ABC-1" }, store), []);
 });
 
 test("a folded sub-agent hides its own sub-agents, at any depth, and keeps its siblings", () => {

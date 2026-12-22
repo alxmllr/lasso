@@ -19,10 +19,11 @@ import {
   linksOf,
   yourPrs,
   reviewPrs,
+  ownerOf,
 } from "./lib/shared.js";
 
 const [SHIP, REVIEW, SIDE] = KINDS;
-// Titles start with a verb: "Review data#7420", not "Address review comments".
+// A tab you named "Review the API", not "Address review comments".
 const REVIEWING = /^review\b/i;
 
 // Kinds you set were task.kind until lasso moved its UI state out of task.*: kept once.
@@ -49,9 +50,15 @@ export const unread = (agent, detected) =>
   !agent.address.includes("/") &&
   !(detected[agent.address]?.created === agent.created_ms && detected[agent.address].start);
 
-// The guessed kind. Auto: no sign of a review or a PR, and no prompt read to tell it is neither.
-export const autoKind = ({ reviewing, shipping, waiting }) =>
-  reviewing ? REVIEW : shipping ? SHIP : waiting ? AUTO : SIDE;
+// The guessed kind. Auto: not known yet, as its linked PR's owner (`loading`) or its first
+// prompt (`waiting`) is not read.
+export const autoKind = ({ reviewing, loading, shipping, waiting }) =>
+  reviewing ? REVIEW : loading ? AUTO : shipping ? SHIP : waiting ? AUTO : SIDE;
+
+// Who opened the PRs a tab's agents work on (ownerOf). Someone else's makes the tab a review, its
+// ticket is not yours. None when the first prompt asks to build a ticket: it only mentions a PR.
+export const prOwners = (links, title, store) =>
+  title?.ticket ? [] : links.filter((own) => own.pr).map((own) => ownerOf(own.pr.url, store));
 
 // An agent's PR (lib/links.js), from your PR list so it has its status.
 const prOf = (agent, prs) => {
@@ -108,15 +115,14 @@ export function context(allPanes = panes()) {
       links.some((own) => own.ticket) ||
       (!leads.length && feature && TICKET.test(branch)) ||
       (tab.named && TICKET.test(tab.name));
-    // On a PR you are asked to review or reviewed (its ticket is not yours).
-    const reviewUrls = new Set(reviews.map((r) => r.url.toLowerCase()));
+    const owners = prOwners(links, title, store);
     const reviewing =
       Boolean(prForBranch(reviews, branch, worktreeRepo(branchPane?.cwd))) ||
-      links.some((own) => reviewUrls.has(own.pr?.url.toLowerCase())) ||
-      REVIEWING.test(title?.text ?? "") ||
-      (tab.named && REVIEWING.test(tab.name));
+      owners.includes("other") ||
+      (!pr && tab.named && REVIEWING.test(tab.name));
     const auto = autoKind({
       reviewing,
+      loading: owners.includes(null),
       shipping: Boolean(pr || kidPrs.length || hasTicket),
       waiting: leads.length > 0 && leads.every((agent) => unread(agent, detected)),
     });
