@@ -40,7 +40,7 @@ Claude runs in. Its `mods/` must be clean, or the merge refuses.
    `fix: the Herdr clones follow Herdr <new>, <what changed in a few words>`. Push to `main`.
 6. Reply with a table per part (each change, and whether it affects lasso), then step 4's
    findings ranked by value (`file:line`, what it removes or improves, rough size), then a
-   `**Decide:**` with the ones worth doing. Do them only on a yes.
+   `**❓ Decide:**` with the ones worth doing. Do them only on a yes.
 
 A finding that uses a new Herdr API raises the minimum Herdr in `README.md`, `install.sh`
 (`is-at-least`) and `SETUP.md`, in the same commit.
