@@ -20,6 +20,10 @@ zsystem flock -t 0 $LOCK 2>/dev/null || exit 0
 
 git_() { git -C $APP "$@"; }
 
+# A connection that dies during sleep or a network change leaves ssh waiting for good.
+ssh=${GIT_SSH_COMMAND:-$(git_ config core.sshCommand)}
+export GIT_SSH_COMMAND="${ssh:-ssh} -o ConnectTimeout=30 -o ServerAliveInterval=15"
+
 # Returns 3, with the reason in $stuck, when your edits or commits stop the update. Else git's status.
 stuck=
 update() {
