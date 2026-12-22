@@ -18,14 +18,14 @@ message, after a line with only `---`. Start it with exactly one of these labels
   reviewer, another agent, a deploy).
 - `**Next up:**` This turn's work is finished, but the thread still has a next step. Say that
   step in one line, and what you just finished in a bullet.
-- `**Done:**` The whole thread is finished, nothing left: the person can close it. Say what came
+- `**🏁 Done:**` The whole thread is finished, nothing left: the person can close it. Say what came
   out of it, in one line.
 
 Use `**Decide:**` only when the work cannot go on without the person's choice. Finished with
 optional next steps is `**Next up:**`.
 
-Before you write `**Next up:**` or `**Done:**`, look back over the whole thread, not only the last
-request. Use `**Done:**` when all of these are true, without waiting to be asked:
+Before you write `**Next up:**` or `**🏁 Done:**`, look back over the whole thread, not only the last
+request. Use `**🏁 Done:**` when all of these are true, without waiting to be asked:
 
 - Everything the person asked for in the thread is done, or they dropped it.
 - No question is open, in either direction.
