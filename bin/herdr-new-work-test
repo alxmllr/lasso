@@ -64,7 +64,7 @@ check() { # <name> <expected main checkout> <branch> <args…>
   [[ $f[2] == ${main:t} ]] && ok "named after its repo, $f[2]" || bad "space name '$f[2]', want ${main:t}"
   [[ -n $f[5] ]] && ok "the ${main:t} space is open (worktree shows under it)" || bad "no ${main:t} space open"
   local screen=$(hc read $f[4] 2>/dev/null)
-  [[ $screen == *"Claude Code"* || $screen == *"Accessing workspace"* ]] && ok "Claude runs in $f[4]" || bad "no Claude in $f[4]"
+  [[ $screen == *"Claude Code"* || $screen == *"Trust this repository"* ]] && ok "Claude runs in $f[4]" || bad "no Claude in $f[4]"
   for id in $f[3] ${=f[6]}; do close_space $id; done
   git -C $main worktree remove --force $wantdir 2>/dev/null
 }
