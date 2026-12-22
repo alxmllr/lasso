@@ -16,10 +16,25 @@ message, after a line with only `---`. Start it with exactly one of these labels
   fact). Say what, in one line.
 - `**Waiting:**` Nothing for the person to do now. Say what you wait for and from whom (CI, a
   reviewer, another agent, a deploy).
-- `**Done:**` Finished, nothing open. Say what changed, in one line.
+- `**Done:**` This turn's work is finished, but the thread still has a next step. Say what
+  changed, in one line, and name the next step in a bullet.
+- `**All done, safe to close:**` The whole thread is finished, not only this turn. Say what came
+  out of it, in one line.
 
 Use `**Decide:**` only when the work cannot go on without the person's choice. Finished with
-optional next steps is `**Done:**`: name the follow-up in a bullet.
+optional next steps is `**Done:**`.
+
+Before you write `**Done:**`, look back over the whole thread, not only the last request. Use
+`**All done, safe to close:**` when all of these are true, without waiting to be asked:
+
+- Everything the person asked for in the thread is done, or they dropped it.
+- No question is open, in either direction.
+- Nothing would be lost: no uncommitted or unpushed work, no draft they have not used yet.
+- Nothing still runs or needs watching here: a child agent, CI, a review or a deploy of this work.
+
+Work that goes on elsewhere (a ticket for later, a colleague's task) does not keep the thread
+open: name where it lives in a bullet. When you are not sure, use `**Done:**` and say what is
+left.
 
 Under the label line, before any options, you may add up to 3 `- ` bullets: the facts the
 person needs to decide or to trust the status. Keep every line under 15 words, and put code,
