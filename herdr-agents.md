@@ -54,8 +54,8 @@ gets its own worktree.
 - **Links of this work.** Each agent has one Linear ticket, one GitHub PR and one Slack thread,
   which the Context panel and the sidebar show. lasso finds them itself (the
   first prompt, the branch, the PR you open). When the user asks to link or connect one, run
-  `herdr-link <link>`: it sees which kind it is, and a Slack reply's link links its thread. A
-  new one replaces the old. Several links of one kind: the first, and say so.
+  `herdr-link <link>`: it sees which kind it is. A Linear review link links its PR, and a Slack
+  reply's link links its thread. A new one replaces the old. Several links of one kind: the first, and say so.
   - To unlink one ("unlink the Slack thread", "this is not the right PR"): `herdr-link --unlink
     ticket|pr|slack`. Then none shows there, until one is linked again.
   - Then say in one line what you linked, and go on with the task.

@@ -28,6 +28,11 @@ test("parse and startLinks read Linear, GitHub and Slack links", () => {
     "Cleanup backlog",
   );
   assert.equal(parse("https://example.com/x"), null);
+  const review = "https://linear.app/acme/review/fix-abc-12-retry-b5f518ee64c5";
+  assert.deepEqual(startLinks(`${review} review, please`), [
+    { kind: "review", key: review, url: review },
+  ]);
+  assert.deepEqual(startLinks("https://linear.app/acme/review/no-id"), []);
 
   // "/some-command ABC-4601": a bare ID; a URL and its own ID count once; lowercase "utf-8" is no ticket.
   assert.deepEqual(
@@ -111,7 +116,12 @@ const link = (...args) =>
   execFileSync(new URL("../bin/herdr-link", import.meta.url).pathname, ["--agent", "t1", ...args], {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "ignore"],
-    env: { ...process.env, LASSO_HC: fakeHc },
+    env: {
+      ...process.env,
+      LASSO_HC: fakeHc,
+      LINEAR_API_KEY: "key",
+      PATH: `${dir}:${process.env.PATH}`,
+    },
   }).trim();
 const lastCall = () => readFileSync(calls, "utf8").trim().split("\n").at(-1);
 
@@ -129,4 +139,25 @@ test("herdr-link sets the slot's label, a reply's thread for Slack, and unlinks"
   assert.equal(lastCall(), "label t1 link.pr=none");
   assert.throws(() => link("https://example.com"));
   assert.throws(() => link("--unlink", "branch"));
+});
+
+test("herdr-link links the PR of a Linear review, and nothing when Linear gives none", () => {
+  const review = "https://linear.app/acme/review/fix-retry-b5f518ee64c5";
+  const linearSays = (script) => {
+    writeFileSync(join(dir, "curl"), `#!/bin/sh\n${script}\n`);
+    chmodSync(join(dir, "curl"), 0o755);
+  };
+  linearSays(
+    `echo "$@" > "${dir}/asked"; echo '{"data":{"pullRequest":{"url":"https://github.com/acme/api/pull/8"}}}'`,
+  );
+  link(review);
+  assert.equal(lastCall(), "label t1 link.pr=https://github.com/acme/api/pull/8");
+  assert.match(readFileSync(join(dir, "asked"), "utf8"), /pullRequest\(id: \\"b5f518ee64c5\\"\)/);
+
+  const before = readFileSync(calls, "utf8");
+  linearSays(`echo '{"data":null,"errors":[{"message":"Entity not found"}]}'`);
+  assert.throws(() => link(review));
+  linearSays("exit 28");
+  assert.throws(() => link(review));
+  assert.equal(readFileSync(calls, "utf8"), before);
 });

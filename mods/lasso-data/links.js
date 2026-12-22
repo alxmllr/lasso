@@ -5,11 +5,20 @@
 // with it.
 
 import { panes, terminals, shared, setShared, exec } from "herdr";
-import { detectLinks, startLinks, worktreeRepo, yourPrs } from "./lib/shared.js";
+import { bin, detectLinks, startLinks, worktreeRepo, yourPrs } from "./lib/shared.js";
 
 const USER_MESSAGE = '"message":{"role":"user","content":"';
 
-// The links of the first plain user message, or null until the transcript has one.
+// A Linear review link becomes its PR's link, "" when Linear doesn't know it.
+async function resolve(link) {
+  if (link.kind !== "review") return link.url ?? link.key;
+  const result = await exec(bin("lasso-review-pr"), [link.url]);
+  if (result.code !== 0) throw new Error("Linear did not answer");
+  return result.stdout.trim();
+}
+
+// The links of the first plain user message, or null until the transcript has one. Throws when
+// Linear did not answer: the next refresh reads it again.
 async function readStart(path) {
   const result = await exec("grep", ["-m", "20", "-F", USER_MESSAGE, path]);
   for (const line of result.stdout.split("\n")) {
@@ -20,7 +29,8 @@ async function readStart(path) {
       continue;
     }
     if (entry.isMeta || typeof entry.message?.content !== "string") continue;
-    return startLinks(entry.message.content).map((link) => link.url ?? link.key);
+    const links = await Promise.all(startLinks(entry.message.content).map(resolve));
+    return [...new Set(links.filter(Boolean))];
   }
   return null;
 }

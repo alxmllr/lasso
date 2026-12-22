@@ -1,0 +1,14 @@
+#!/bin/zsh
+# lasso-review-pr <Linear review link>: the URL of the GitHub PR that it reviews. Nothing when
+# Linear is not connected or doesn't know it. Exits 1 when Linear did not answer.
+emulate -L zsh
+setopt pipe_fail
+source ${0:A:h}/lib.zsh
+[[ $1 =~ '^https://linear\.app/[^/]+/review/([A-Za-z0-9-]+-)?([0-9a-f]{12})' ]] || usage_error "give a Linear review link"
+id=$match[2]
+key=${LINEAR_API_KEY:-$(cat ${LASSO_BIN:h}/linear-key 2>/dev/null)}
+[[ -n $key ]] || exit 0
+# Linear's schema does not list pullRequest(id). The key goes in on stdin: `ps` shows arguments.
+curl -s -m 5 https://api.linear.app/graphql -H @- -H 'Content-Type: application/json' \
+  -d "{\"query\":\"{ pullRequest(id: \\\"$id\\\") { url } }\"}" <<<"Authorization: $key" |
+  jq -r '.data.pullRequest.url // empty' 2>/dev/null || exit 1
