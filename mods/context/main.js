@@ -90,8 +90,11 @@ export default class Context extends View {
     this.ver++;
     cx.notify();
     cx.spawn(async (cx) => {
-      if (await setLink(agent.address, slot, url)) pending.done = true;
-      else if (this.pending === pending) this.pending = null;
+      const saved = await setLink(agent.address, slot, url);
+      if (saved) {
+        Object.assign(pending, { url: saved, done: true });
+        if (url) this.lastLink = { url, saved };
+      } else if (this.pending === pending) this.pending = null;
       this.ver++;
       cx.notify();
       this.refresh(cx, true);
@@ -142,7 +145,9 @@ export default class Context extends View {
       justUnlinked =
         gone?.address === this.agent?.address &&
         gone.slot === slot &&
-        parse(gone.url ?? "")?.key === parse(copied)?.key;
+        // A review link is saved as its PR.
+        parse(gone.url ?? "")?.key ===
+          parse(copied === this.lastLink?.url ? this.lastLink.saved : copied)?.key;
     if (slotOf(copied) === slot && !justUnlinked) {
       this.link(cx, slot, copied);
       return;

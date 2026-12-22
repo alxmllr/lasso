@@ -3,17 +3,23 @@
 //     ticket: the ticket the first prompt asks to build (mods/tasks counts the tab as Ship)
 
 import { panes, spaces, terminals, shared, setShared, exec } from "herdr";
-import { bin, leadPanes, liveTitle, isNamedTab, words, LOOSE_END } from "./lib/shared.js";
+import {
+  bin,
+  leadPanes,
+  liveTitle,
+  isNamedTab,
+  words,
+  LOOSE_END,
+  PROSE_TICKET,
+} from "./lib/shared.js";
 import { findTranscript } from "./sessions.js";
 
 const TICKET_ONLY = /^[a-z]{2,6}-\d+$/i;
-// Capitals only, unlike shared.js's TICKET: in prose, "utf-8" is no ticket.
-const PROSE_TICKET = /\b([A-Z]{2,6}-\d+)\b/;
 // The prompt opens with the ask: "Implement THU-1", "/make-pr THU-1", "Run the make-pr skill
 // for THU-1". Not "Explore THU-1", nor a long brief that only mentions make-pr.
 const BUILD_ASK = /\b(implement|make-pr)\b/i;
 export const buildTicket = (opening) =>
-  (BUILD_ASK.test(opening?.slice(0, 40) ?? "") && opening.match(PROSE_TICKET)?.[1]) || null;
+  (BUILD_ASK.test(opening?.slice(0, 40) ?? "") && opening.match(PROSE_TICKET)?.[0]) || null;
 const RETITLE_TURNS = 10;
 const RETITLE_AFTER = 10 * 60000;
 const RETRY_AFTER = 10 * 60000;

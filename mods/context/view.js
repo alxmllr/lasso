@@ -426,12 +426,16 @@ function prRows(view, ui, link) {
 // The PR's card, else the empty slot.
 function github(view, ui, pr) {
   if (!pr) return null;
-  const cards = [prRows(view, ui, pr)];
+  // A Linear review link, until bin/herdr-link has its PR. An unlink now would lose to that link.
+  const finding = pr.kind === "review";
+  const cards = [
+    finding ? [ui.row("pr-review").child(ui.small("Finding the PR…"))] : prRows(view, ui, pr),
+  ];
   return section(ui, "github", {
     opens: [pr.url],
     icon: ui.logo("github-logo", ui.t.dim),
     name: "GitHub",
-    action: unlink(view, ui.t, "pr"),
+    action: finding ? null : unlink(view, ui.t, "pr"),
     onHover: hoverCard(view, "github"),
     cards,
   });

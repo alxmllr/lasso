@@ -38,3 +38,11 @@ test("every demo panel draws", () => {
   for (const name of ["review", "slack", "tour", "empty", "merged"])
     assert.ok(text(panel(demoView(name), theme)).length > 0, name);
 });
+
+test("a review link shows that its PR is looked up", () => {
+  const view = demoView("tour");
+  view.vm.pr = { kind: "review", key: "r", url: "https://linear.app/acme/review/fix-b5f518ee64c5" };
+  const shown = text(panel(view, theme));
+  assert.ok(shown.includes("Finding the PR…"));
+  assert.ok(!shown.includes("undefined"));
+});

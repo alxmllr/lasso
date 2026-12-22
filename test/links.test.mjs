@@ -32,6 +32,7 @@ test("parse and startLinks read Linear, GitHub and Slack links", () => {
   assert.deepEqual(startLinks(`${review} review, please`), [
     { kind: "review", key: review, url: review },
   ]);
+  assert.equal(parse(`${review}/files?x=1`).url, review);
   assert.deepEqual(startLinks("https://linear.app/acme/review/no-id"), []);
 
   // "/some-command ABC-4601": a bare ID; a URL and its own ID count once; lowercase "utf-8" is no ticket.
@@ -52,6 +53,7 @@ test("slotOf says which slot a link goes in", () => {
   assert.equal(slotOf("https://linear.app/acme/issue/ABC-1/x"), "ticket");
   assert.equal(slotOf("ABC-1"), "ticket");
   assert.equal(slotOf("https://github.com/acme/api/pull/7"), "pr");
+  assert.equal(slotOf("https://linear.app/acme/review/fix-retry-b5f518ee64c5"), "pr");
   assert.equal(slotOf("https://acme.slack.com/archives/C1/p1793370325995259"), "slack");
   assert.equal(slotOf("https://linear.app/acme/document/notes-3f2a9c1d8e7b"), null);
   assert.equal(slotOf('https://github.com/a"b/api/pull/7'), null, "no quote reaches a query");
