@@ -27,7 +27,7 @@ save() {
 
 status() {
   local key off=0
-  key=${LINEAR_API_KEY:-$(cat $APP/linear-key 2>/dev/null)}
+  key=$(linear_key)
   if [[ -n $key ]] && linear_ok <<<$key; then print "✓ Linear: API key works"
   else
     off=1

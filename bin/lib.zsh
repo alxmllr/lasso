@@ -70,6 +70,16 @@ lasso_branches() {
 # The main checkout of a repo, also when $1 is one of its worktrees.
 main_checkout() { print -r -- ${$(git -C $1 rev-parse --path-format=absolute --git-common-dir):h}; }
 
+# The Linear API key ($LINEAR_API_KEY, else the linear-key file). Nothing when Linear is not connected.
+linear_key() { print -r -- ${LINEAR_API_KEY:-$(cat ${LASSO_BIN:h}/linear-key 2>/dev/null)}; }
+
+# Linear's JSON answer to a GraphQL query. Fails when Linear does not answer. The key goes in on
+# stdin: `ps` shows arguments.
+linear_ask() {
+  curl -s -m 5 https://api.linear.app/graphql -H @- -H 'Content-Type: application/json' \
+    -d "$(jq -cn --arg query $1 '{$query}')" <<<"Authorization: $(linear_key)"
+}
+
 gh_slug() { git -C $1 remote get-url origin | sed -E 's#^.*github.com[:/]##; s#\.git$##'; }
 
 # LASSO_MODEL (the New work dialog's pick) wins over the repo's repoModel in lasso.json, else Opus.

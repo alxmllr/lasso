@@ -45,7 +45,7 @@ gets its own worktree.
   `herdr-child --folder <its folder> --name <name> --resume <session id>`. The session id is the
   newest `.jsonl` in `~/.claude/projects/<folder, / and . as ->/`. Then the user stops the old one.
 - **New work** (its own space, no parent): `herdr-open-work --repo <repo> [--branch <branch> |
-  --pr <number>] -- "<task>"`, the same script as the ⌘⇧N New work dialog. It makes the
+  --pr <number or link>] -- "<task>"`, the same script as the ⌘⇧N New work dialog. It makes the
   worktree, opens the repo's space when it is not open, and opens the work as a space named
   after the repo, under it. No branch: a free city name. `--pr`: that PR's branch.
   `--repo home`: the work folder (`workRoot` in `lasso.json`): a worktree of it when it is a

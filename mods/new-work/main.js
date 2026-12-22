@@ -19,6 +19,7 @@ import {
   keyChip,
 } from "./lib/shared.js";
 import { MODELS, detectModel, withoutModel } from "./models.js";
+import { plan } from "./plan.js";
 import { keys } from "./typing.js";
 import { held, openLit, behind, reopen } from "./tour.js";
 import { SkillPicker } from "./skills.js";
@@ -27,38 +28,6 @@ import { SkillPicker } from "./skills.js";
 const workName = () => conf().workRoot?.replace(/\/+$/, "").split("/").pop() ?? null;
 // A repo given as a folder path shows as its folder's name.
 const repoName = (repo) => repo.replace(/\/+$/, "").split("/").pop();
-
-const PR = /https:\/\/github\.com\/[\w.-]+\/([\w.-]+)\/pull\/(\d+)/;
-const LINEAR = /linear\.app\/[\w-]+\/issue\/([A-Za-z]+-\d+)/;
-// Capitals only, unlike shared.js's TICKET: in pasted prose, "covid-19" is no ticket.
-const TICKET = /\b([A-Z]{2,6}-\d+)\b/;
-
-export function plan(text, chosen) {
-  const pr = text.match(PR);
-  if (pr) return { what: `PR #${pr[2]}`, repo: pr[1], pr: pr[2], task: text };
-  const id = (text.match(LINEAR)?.[1] ?? text.match(TICKET)?.[1])?.toUpperCase();
-  // Your own words next to the links: then Claude picks the repo, not the ticket's label.
-  const extra = /[A-Za-z]{2,}/.test(text.replace(/https?:\/\/\S+/g, " ").replace(TICKET, " "));
-  if (id && chosen === "auto")
-    return {
-      what: `Ticket ${id}`,
-      how: extra ? "Claude picks the repo" : "Repo from the ticket",
-      repo: "auto",
-      branch: id,
-      linear: id,
-      extra,
-      task: text,
-    };
-  if (id) return { what: `Ticket ${id}`, repo: chosen, branch: id, task: text };
-  if (chosen === "auto")
-    return {
-      what: "Explore",
-      how: "Claude picks the repo",
-      repo: "auto",
-      task: text,
-    };
-  return { what: "Explore", repo: chosen, task: text };
-}
 
 export default class NewWork extends View {
   init(_props, cx) {
@@ -205,7 +174,7 @@ export default class NewWork extends View {
     const label =
       planned.branch ??
       (planned.pr
-        ? `PR #${planned.pr}`
+        ? planned.what
         : (text
             .replace(/https?:\/\/\S+/g, " ")
             .match(/\S+/g)
@@ -214,7 +183,7 @@ export default class NewWork extends View {
     const job = {
       id: `nw${Date.now()}`,
       label,
-      repo: repoName(planned.repo),
+      repo: planned.how ? "auto" : repoName(planned.repo),
       args,
       at: Date.now(),
     };
@@ -263,7 +232,7 @@ export default class NewWork extends View {
           : "search";
     const where = !planned
       ? ""
-      : planned.repo === "auto"
+      : planned.how
         ? planned.how + (planned.branch ? ` · branch ${planned.branch}` : "")
         : planned.repo === "home" || planned.repo === workName()
           ? "Your work folder"

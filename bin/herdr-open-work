@@ -1,5 +1,5 @@
 #!/bin/zsh
-# herdr-open-work --repo <repo|path|home|auto> [--branch B | --pr N] [--linear ID] [--extra] [--model M] [--agent PROGRAM] -- <task>
+# herdr-open-work --repo <repo|path|home|auto> [--branch B | --pr N|LINK] [--linear ID] [--extra] [--model M] [--agent PROGRAM] -- <task>
 #
 # The sidebar (mods/tasks) runs this for a New work job (mods/new-work) and shows a
 # row until it ends. Opens Claude (auto mode) on <task>:
@@ -7,9 +7,11 @@
 #          is a git repo: a worktree of it, like any repo below. Else a new tab in its space.
 #   <repo> herdr-worktree --open: a worktree as a new space under the repo's space
 #          (it opens that space too when it is not open). Branch: --branch, the head of
-#          PR --pr, or a free city. A repo is a folder path or a repo name (repo_dir in
+#          PR --pr (below), or a free city. A repo is a folder path or a repo name (repo_dir in
 #          lib.zsh): in repoRoots (else workRoot), "lasso", or a repo Herdr has worked in.
 #          A repo not on this machine opens in home, with a note.
+#   --pr   a PR's number in --repo, its GitHub link or its Linear review link. A link's repo wins
+#          over --repo, which is where the work opens when Linear gives no PR.
 #   --agent  a program to run in Claude's place (LASSO_AGENT in lib.zsh). The tour uses it.
 # Prints the folder. A failure: the reason on stderr, exit 1.
 emulate -L zsh
@@ -39,6 +41,12 @@ while (( $# )); do
 done
 task="$*"
 [[ -n $repo ]] || usage_error "no --repo"
+[[ $pr == https://linear.app/* ]] && pr=$(lasso-review-pr $pr)
+if [[ $pr =~ '^https://github\.com/[^/]+/([^/]+)/pull/([0-9]+)' ]]; then
+  pr=$match[2]
+  # The same repo given as a folder keeps its folder.
+  [[ ${repo:t} == $match[1] ]] || repo=$match[1]
+fi
 [[ -n $WORK && $repo == ${WORK:t} ]] && repo=home
 [[ $repo == */* && -d $repo/.git ]] || [[ -n $WORK ]] || fail "Set workRoot in ${LASSO_BIN:h}/lasso.json, or give --repo as a folder path."
 
@@ -47,12 +55,10 @@ task="$*"
 # no clear repo: home. The Linear API is fast; the claude -p fallback takes about 6 s.
 typeset -A LABEL_REPO
 while IFS=$'\t' read -r k v; do [[ -n $k ]] && LABEL_REPO[$k]=$v; done < <(herdr-conf labelRepo)
-[[ -z $LINEAR_API_KEY && -r ${LASSO_BIN:h}/linear-key ]] && LINEAR_API_KEY=$(<${LASSO_BIN:h}/linear-key)
 labels_of() {
-  if [[ -n $LINEAR_API_KEY ]]; then
-    curl -s -m 5 https://api.linear.app/graphql -H "Authorization: $LINEAR_API_KEY" -H 'Content-Type: application/json' \
-      -d "{\"query\":\"{ issue(id: \\\"$1\\\") { labels { nodes { name } } } }\"}" \
-      | jq -r '.data.issue.labels.nodes[].name'
+  if [[ -n $(linear_key) ]]; then
+    linear_ask "{ issue(id: \"$1\") { labels { nodes { name } } } }" |
+      jq -r '.data.issue.labels.nodes[].name'
   else
     lasso-ask --tools mcp__claude_ai_Linear__get_issue "Call mcp__claude_ai_Linear__get_issue with the issue id you are given and fields [\"labels\"]. Print the label names, one per line, and nothing else." $1 2>/dev/null
   fi
@@ -86,8 +92,10 @@ fi
 # A repo not on this machine: work from home, not a failure.
 if [[ $repo != home && ! -e $(repo_dir $repo)/.git ]]; then
   task+=$'\n\n'"Repo '$repo'${pr:+ (PR $pr)} is not cloned on this machine. Tell the user, and clone it only if they ask."
-  repo=home branch=
+  repo=home branch= pr=
 fi
+# A PR of the work folder itself: a repo like any other.
+[[ $repo == home && -n $pr && -e $WORK/.git ]] && repo=$WORK
 # home: a worktree of the work folder when it is a git repo, so every New work gets its own.
 # Other repos: Claude starts a child in its own worktree, when the user asks.
 if [[ $repo == home ]]; then
