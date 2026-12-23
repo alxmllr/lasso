@@ -7,6 +7,7 @@ import { v_flex, h_flex, ScrollHandle } from "gpui-base";
 import {
   run,
   focused,
+  layout,
   openOverlay,
   nextCommand,
   panes,
@@ -33,7 +34,7 @@ import { sortOf, byKind } from "./order.js";
 import { withSetup, watchSetup } from "./setup.js";
 import { menuPage } from "./pick-menu.js";
 import { agentRow, subRow, foldButton, groupHeader } from "./rows.js";
-import { toggleSidebar } from "./sidebar.js";
+import { toggleSidebar, findNode, SIDEBAR, DEFAULT_SIDEBAR_WIDTH } from "./sidebar.js";
 import {
   keepConfFresh,
   leadPanes,
@@ -102,8 +103,10 @@ export function page(view, t, cx) {
 // Read once per render: each host read copies a whole list.
 export function renderState(view) {
   const paneList = panes();
-  const { info, prs } = context(paneList);
+  const { info, prs, tickets } = context(paneList);
   view.prs = prs;
+  view.tickets = tickets;
+  view.width = findNode(layout(), SIDEBAR.id)?.size?.px ?? DEFAULT_SIDEBAR_WIDTH;
   view.paneOf = new Map(paneList.filter((p) => p.terminal).map((p) => [p.terminal, p]));
   const cwdOf = (agent) => view.paneOf.get(agent.address)?.cwd;
   const kindAt = (tab) => kindOf(tab, info);
