@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.2](https://github.com/robertbenjamin/lasso/compare/v0.4.1...v0.4.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* a new worktree space gets its repo's name while Herdr is covered ([889cde6](https://github.com/robertbenjamin/lasso/commit/889cde6c2063a01eb57c373f043c10a4cb23b0ae))
+* no square tips behind the rounded corners of New work, the sort menu and the welcome dialog ([ae4c9e3](https://github.com/robertbenjamin/lasso/commit/ae4c9e36154344827399901c7a291fc26741a68d))
+
 ## [0.4.1](https://github.com/robertbenjamin/lasso/compare/v0.4.0...v0.4.1) (2026-12-22)
 
 ### 🧭 Linear review links work everywhere
