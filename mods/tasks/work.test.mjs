@@ -62,13 +62,21 @@ test("an agent's ticket opens its link, else the one Linear gives, and an unknow
   assert.equal(ticketOf(unlinked, issues, found("ABC-1")), null);
 });
 
-test("a row shows its ticket before its PR, and a narrow sidebar only the PR", () => {
+test("a row shows its ticket before its PR, a narrow sidebar only the PR, and a switch hides each", () => {
   const theme = new Proxy({}, { get: () => "#808080" });
   const ticket = { key: "ABC-1", url: null };
   const pr = { number: 7, url: "https://github.com/acme/api/pull/7", title: "Fix it" };
-  const shown = (...args) => chips(theme, ...args).__node.kids.map((chip) => chip.__node.kids[0]);
-  assert.deepEqual(shown(ticket, pr, 268), ["ABC-1", "#7"]);
-  assert.deepEqual(shown(ticket, pr, 200), ["#7"]);
-  assert.deepEqual(shown(ticket, null, 200), ["ABC-1"]);
-  assert.deepEqual(shown(null, pr, 268), ["#7"]);
+  const shown = (own, ownPr, options) =>
+    chips(theme, own, ownPr, { linear: true, github: true, ...options })?.__node.kids.map(
+      (chip) => chip.__node.kids[0],
+    ) ?? null;
+  assert.deepEqual(shown(ticket, pr, { width: 268 }), ["ABC-1", "#7"]);
+  assert.deepEqual(shown(ticket, pr, { width: 200 }), ["#7"]);
+  assert.deepEqual(shown(ticket, null, { width: 200 }), ["ABC-1"]);
+  assert.deepEqual(shown(null, pr, { width: 268 }), ["#7"]);
+  assert.equal(shown(null, null, { width: 268 }), null);
+  // Turned off in Settings > Look. A hidden PR leaves its room to the ticket.
+  assert.deepEqual(shown(ticket, pr, { width: 268, linear: false }), ["#7"]);
+  assert.deepEqual(shown(ticket, pr, { width: 200, github: false }), ["ABC-1"]);
+  assert.equal(shown(ticket, pr, { width: 268, linear: false, github: false }), null);
 });

@@ -8,6 +8,7 @@ import {
   run,
   focused,
   layout,
+  layoutOptions,
   openOverlay,
   nextCommand,
   panes,
@@ -106,12 +107,12 @@ export function renderState(view) {
   const { info, prs, tickets } = context(paneList);
   view.prs = prs;
   view.tickets = tickets;
-  view.width = findNode(layout(), SIDEBAR.id)?.size?.px ?? DEFAULT_SIDEBAR_WIDTH;
   view.paneOf = new Map(paneList.filter((p) => p.terminal).map((p) => [p.terminal, p]));
   const cwdOf = (agent) => view.paneOf.get(agent.address)?.cwd;
   const kindAt = (tab) => kindOf(tab, info);
   const allSpaces = spaces();
   const hoverSpace = shared("space.hover") ?? null;
+  const options = layoutOptions();
   return {
     info,
     paneList,
@@ -120,6 +121,12 @@ export function renderState(view) {
     hoverSpace,
     hovered: hoverSpace ? allSpaces.find((s) => s.id === hoverSpace) : null,
     byKind: byKind(),
+    // On unless turned off: your own copy of the layout may not have these options.
+    chipOptions: {
+      linear: options.linear_chips !== false,
+      github: options.github_chips !== false,
+      width: findNode(layout(), SIDEBAR.id)?.size?.px ?? DEFAULT_SIDEBAR_WIDTH,
+    },
     order: (x, y) => KINDS.indexOf(kindAt(x.tab).kind) - KINDS.indexOf(kindAt(y.tab).kind),
     repoName: (agent) => repoOf(agent.space_name, cwdOf(agent)),
     spaceName: (agent) => spaceLabel(agent.space_name, cwdOf(agent)),
@@ -213,7 +220,9 @@ export function rows(
     if (view.folded.has(agent.address)) return [row];
     return [
       row,
-      ...openSubs(subs, view.folded).map((sub) => subRow(view, t, sub, shown, fold, listed)),
+      ...openSubs(subs, view.folded).map((sub) =>
+        subRow(view, t, sub, { shown, fold, listed, state }),
+      ),
     ];
   };
 
