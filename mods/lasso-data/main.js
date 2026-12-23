@@ -210,9 +210,13 @@ export default class LassoData extends View {
       }
     });
 
-    // New work: ⌘⇧N queues a job, this starts it within a quarter second.
+    // New work: ⌘⇧N queues a job, this starts it within a quarter second. Its space is named
+    // here too: a covered window does not render.
     const running = new Set();
-    cx.timer.every(250, (cx) => runJobs(running, cx));
+    cx.timer.every(250, (cx) => {
+      runJobs(running, cx);
+      nameWorktreeSpaces();
+    });
 
     // Logs to ~/.herdr/worktree-gc.log.
     cx.spawn(async (cx) => {
@@ -241,7 +245,6 @@ export default class LassoData extends View {
 
   render() {
     if (!this.ready) return div();
-    nameWorktreeSpaces();
     this.badge = updateBadge(this.badge);
 
     // An agent that stops working has finished a turn: it may have a title or a new PR.
