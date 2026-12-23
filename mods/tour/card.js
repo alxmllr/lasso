@@ -234,7 +234,7 @@ function surface(
 ) {
   const framed = (el) =>
     fill
-      ? el.size_full().p(SECTION).bg(t.popover)
+      ? el.size_full().p(SECTION)
       : // A touch see-through, in a soft shadow, with a focused pane's border: it stands out.
         el
           .w(CARD_WIDTH)

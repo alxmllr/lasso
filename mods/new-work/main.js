@@ -324,7 +324,6 @@ export default class NewWork extends View {
         .min_h(0)
         .p(SECTION)
         .gap(SECTION)
-        .bg(t.popover)
         .text_color(t.foreground)
         .child(
           h_flex()

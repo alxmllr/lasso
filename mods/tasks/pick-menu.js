@@ -64,7 +64,6 @@ function pickMenu(view, t, entries, current, pick, title) {
     .w_full()
     .min_h(0)
     .p(5)
-    .bg(t.popover)
     .text_size(12.8)
     .on_key_down((e, cx) => {
       if (e.key === "down") view.at = (view.at + 1) % entries.length;
